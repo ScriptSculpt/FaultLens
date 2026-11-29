@@ -22,6 +22,7 @@
   "homepage": "https://github.com/ScriptSculpt/FaultLens#readme",
   "dependencies": {
     "@langchain/core": "^1.5.1",
+    "@langchain/google": "^0.2.17",
     "@langchain/google-genai": "^2.3.7",
     "@langchain/textsplitters": "^1.0.2",
     "axios": "^1.21.1",
