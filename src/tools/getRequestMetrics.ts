@@ -55,6 +55,15 @@ interface FrontendMetrics {
 }
 
 export interface RequestMetrics {
+    metadata: {
+        collectedAt: string;
+        metricSemantics: {
+            counters: string;
+            responseTimes: string;
+            activeSessions: string;
+            requestRate: string;
+        };
+    };
     frontend: FrontendMetrics;
     backend: BackendSummaryMetrics;
     servers: ServerMetrics[];
@@ -137,6 +146,15 @@ export const getRequestMetrics = async () => {
         }));
 
         const metrics: RequestMetrics = {
+            metadata: {
+                collectedAt: new Date().toISOString(),
+                metricSemantics: {
+                    counters: "Cumulative counters since HAProxy started. They do not represent only the current incident.",
+                    responseTimes: "Rolling averages over the last 1024 requests or sessions, not necessarily only recent incident traffic.",
+                    activeSessions: "Current snapshot of active sessions at collection time.",
+                    requestRate: "Current request rate at collection time."
+                }
+            },
             frontend: frontendMetrics,
             backend: backendMetrics,
             servers: serverMetrics

@@ -7,6 +7,7 @@ import { getRecentLogs } from "../tools/getRecentLogs.js";
 import { getRequestMetrics } from "../tools/getRequestMetrics.js";
 import { getHAProxyAccessLogs } from "../tools/getHAProxyAccessLogs.js";
 import { retrieveDocuments } from "../rag/retrieveDocuments.js";
+import { probeBackendServers } from "../tools/probeBackendServers.js";
 
 // Tool to discover backend servers registered with HAProxy
 const discoverBackendsTool = tool(
@@ -64,7 +65,8 @@ const getRequestMetricsTool = tool(
     async () => JSON.stringify(await getRequestMetrics()),
     {
         name: "get_request_metrics",
-        description: "Retrieve HAProxy frontend, backend and individual server request metrics, including HTTP response counters and traffic statistics.",
+        description: `Retrieve HAProxy frontend, backend and individual server request metrics, 
+        including HTTP response counters and traffic statistics.`,
         schema: z.object({})
     }
 );
@@ -74,27 +76,41 @@ const getHAProxyAccessLogsTool = tool(
     async () => JSON.stringify(await getHAProxyAccessLogs()),
     {
         name: "get_haproxy_access_logs",
-        description: "Retrieve recent HAProxy access logs, including request paths, response status codes, selected backend servers and request timings.",
+        description: `Retrieve recent HAProxy access logs, including request paths, response status codes, 
+        selected backend servers and request timings.`,
         schema: z.object({})
     }
 );
 
+// Tool to probe backend servers with fresh HTTP requests
+const probeBackendServersTool = tool(
+    async () => JSON.stringify(await probeBackendServers()),
+    {
+        name: "probe_backend_servers",
+        description: `Send fresh GET requests directly to all discovered backend servers and report their HTTP status codes, response times, and probe outcomes. 
+        Use this tool to verify actual application responsiveness, especially during recovery investigations.`,
+        schema: z.object({})
+    }
+)
+
+
 // Tool to retrieve the troubleshooting knowledge using RAG
-const retrieveDocumentsTool = tool(
+const retrieveKnowledgeTool = tool(
     async ({ query }) => {
         const documents = await retrieveDocuments(query);
 
         return JSON.stringify(
             documents.map(document => ({
                 source: document.metadata.source,
-                content: document.pageContent,
+                content: document.content,
                 distance: document.distance
             }))
         );
     },
     {
-        name: "retrieve_documents",
-        description: "Search FaultLens troubleshooting runbooks for possible causes, diagnostic interpretations and troubleshooting procedures relevant to an incident.",
+        name: "retrieve_knowledge",
+        description: `Search FaultLens troubleshooting runbooks for possible causes, diagnostic interpretations 
+        and troubleshooting procedures relevant to an incident.`,
         schema: z.object({
             query: z.string().describe("The incident symptoms or troubleshooting question.")
         })
@@ -108,7 +124,8 @@ export const tools = [
     getRecentLogsTool,
     getRequestMetricsTool,
     getHAProxyAccessLogsTool,
-    retrieveDocumentsTool
+    probeBackendServersTool,
+    retrieveKnowledgeTool
 ];
 
 
